@@ -1,6 +1,6 @@
-"""Place the approved AICPI logo on a prepared 4:3 artwork plate.
+"""Place the approved 1408x768 AICPI master logo on a 4:3 artwork plate.
 
-The logo is copied from the original official JPEG; it is never synthesized.
+The logo is copied from the original user-provided WebP; it is never synthesized.
 """
 import argparse
 import hashlib
@@ -8,7 +8,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-OFFICIAL_SHA256 = "332ac38ed51f8417c916bb3f6c03bab8037e76d8b5981264c8e01f480d33dec5"
+OFFICIAL_SHA256 = "d6b73b8e7008d526144abdd93df8231d12a96254ea65ac73eb1a60a839301241"
 
 
 def compose(plate_path: Path, logo_path: Path, output_path: Path) -> None:
