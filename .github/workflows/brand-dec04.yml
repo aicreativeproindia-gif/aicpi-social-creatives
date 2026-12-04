@@ -1,0 +1,34 @@
+name: Brand December 4 creative
+on:
+  push:
+    paths:
+      - '.github/workflows/brand-dec04.yml'
+permissions:
+  contents: write
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install Pillow
+      - run: |
+          python - <<'PY'
+          from PIL import Image, ImageDraw
+          import hashlib
+          from pathlib import Path
+          p=Path('brand-assets/AICPI-Original-Master-Logo.webp')
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='d6b73b8e7008d526144abdd93df8231d12a96254ea65ac73eb1a60a839301241'
+          im=Image.open('creatives/staging/multi-brand-creative-management-2026-12-03.jpg').convert('RGB')
+          logo=Image.open(p).convert('RGB').crop((345,112,1060,650))
+          logo.thumbnail((135,101),Image.Resampling.LANCZOS)
+          d=ImageDraw.Draw(im)
+          d.rectangle((int(im.width*.775),0,im.width-1,int(im.height*.135)),fill='#071c27')
+          x=int(im.width*.887)-logo.width//2
+          im.paste(logo,(x,12))
+          im.save('creatives/multi-brand-original-logo-2026-12-04.jpg',quality=94,subsampling=0)
+          PY
+          git config user.name 'AICPI automation'
+          git config user.email 'actions@users.noreply.github.com'
+          git add creatives/multi-brand-original-logo-2026-12-04.jpg
+          git commit -m 'Add original-logo December 4 creative'
+          git push
