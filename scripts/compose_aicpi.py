@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw, ImageFont
 OFFICIAL_SHA256 = "d6b73b8e7008d526144abdd93df8231d12a96254ea65ac73eb1a60a839301241"
 
 
-def compose(plate_path: Path, logo_path: Path, output_path: Path) -> None:
+def compose(plate_path: Path, logo_path: Path, output_path: Path, *, logo_only: bool = False) -> None:
     if hashlib.sha256(logo_path.read_bytes()).hexdigest() != OFFICIAL_SHA256:
         raise ValueError("Official logo checksum mismatch; refusing to create branded media")
     plate = Image.open(plate_path).convert("RGB")
@@ -20,6 +20,13 @@ def compose(plate_path: Path, logo_path: Path, output_path: Path) -> None:
     logo = Image.open(logo_path).convert("RGB")
     if logo.size != (1408, 768):
         raise ValueError(f"Unexpected official logo dimensions: {logo.size}")
+
+    if logo_only:
+        logo.thumbnail((326, 178), Image.Resampling.LANCZOS)
+        plate.paste(logo, (1022, 111))
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        plate.save(output_path, format="JPEG", quality=88, optimize=True)
+        return
 
     # Deliberately include the complete AI mark, wordmark and gold rules.
     logo = logo.crop((345, 112, 1060, 650))
@@ -49,5 +56,7 @@ if __name__ == "__main__":
     parser.add_argument("plate", type=Path)
     parser.add_argument("official_logo", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--logo-only", action="store_true",
+                        help="Place the full original logo on a custom artwork plate without legacy campaign copy")
     args = parser.parse_args()
-    compose(args.plate, args.official_logo, args.output)
+    compose(args.plate, args.official_logo, args.output, logo_only=args.logo_only)
